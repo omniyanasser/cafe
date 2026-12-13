@@ -49,7 +49,7 @@ export default function Home() {
         </div>
 
         <CategoryNav items={MENU.map((c) => ({ id: c.id, title: c.title }))} />
-        <MenuSections categories={MENU} />
+        <MenuSections categories={MENU} photos={photos} />
       </main>
 
       <footer className="footer" id="contact">
