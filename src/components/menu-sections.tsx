@@ -1,19 +1,10 @@
 import type { CSSProperties } from "react";
-import { CAFE, PHOTO_FALLBACK, displayName, slug, type Category, type Item } from "@/data/menu";
+import { CAFE, displayName, slug, type Category, type Item } from "@/data/menu";
 import AddButton from "@/components/cart/add-button";
 
-type Props = { categories: Category[]; photos: Set<string> };
+type Props = { categories: Category[] };
 
-/* Own photo → closest photo from PHOTO_FALLBACK → the category picture. */
-function photoFor(item: Item, cat: Category, photos: Set<string>) {
-  const own = slug(item.name);
-  if (photos.has(own)) return `/menu/${own}.jpg`;
-  const near = PHOTO_FALLBACK[item.name];
-  if (near && photos.has(near)) return `/menu/${near}.jpg`;
-  return `/menu/${cat.image}.jpg`;
-}
-
-export default function MenuSections({ categories, photos }: Props) {
+export default function MenuSections({ categories }: Props) {
   return (
     <div className="menu-list">
       {categories.map((cat, ci) => {
@@ -42,32 +33,18 @@ export default function MenuSections({ categories, photos }: Props) {
                 <ul className="items">
                   {g.items.map((it) => {
                     const key = slug(it.name);
-                    const photo = photoFor(it, cat, photos);
                     const name = displayName(it.name);
                     return (
-                      <li
-                        key={it.name}
-                        className="card"
-                        data-preview={photo}
-                        data-name={name}
-                        data-price={`${it.price} ${CAFE.currency}`}
-                      >
-                        <div className="card-media">
-                          <button type="button" className="card-photo" aria-label={`View ${name} in 3D`}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={photo} alt="" loading="lazy" />
-                          </button>
-                          {/* .item-end: taps here add to cart instead of opening the 3D view */}
-                          <div className="card-add item-end">
-                            <AddButton item={{ id: `${cat.id}:${key}`, name, price: it.price }} />
-                          </div>
-                        </div>
+                      <li key={it.name} className="card">
                         <div className="card-body">
                           <h4 className="card-name">{name}</h4>
                           <span className="card-price">
                             {it.price}
                             <small>{CAFE.currency}</small>
                           </span>
+                        </div>
+                        <div className="card-add item-end">
+                          <AddButton item={{ id: `${cat.id}:${key}`, name, price: it.price }} />
                         </div>
                       </li>
                     );
